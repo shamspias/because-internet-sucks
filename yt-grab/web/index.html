@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yt-grab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+  :root {
+    --bg:#0a0a0f;--sf:#12121a;--sf2:#1a1a26;--sf3:#222233;--bd:#2a2a3a;
+    --tx:#e8e8f0;--dim:#8888a0;--ac:#ff4d6a;--ac2:#ff6b81;--acg:#ff4d6a22;
+    --gn:#4dff91;--bl:#4d9fff;--yl:#ffd34d;--or:#ff9f4d;--rd:#ff4d4d;--r:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 20%,#ff4d6a08 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,#4d9fff06 0%,transparent 50%);pointer-events:none;z-index:0}
+  .ct{max-width:660px;margin:0 auto;padding:24px 20px;position:relative;z-index:1}
+
+  .hd{text-align:center;margin-bottom:36px;padding-top:20px}
+  .logo{font-family:'JetBrains Mono',monospace;font-size:2.4rem;font-weight:700;letter-spacing:-1px;background:linear-gradient(135deg,var(--ac),var(--ac2),var(--yl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;animation:fd .6s ease}
+  .tl{font-size:.9rem;color:var(--dim);font-weight:300;animation:fd .6s ease .1s both}
+  .tl span{color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:.8rem}
+  .badges{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;animation:fd .6s ease .2s both}
+  .ch{font-family:'JetBrains Mono',monospace;font-size:.62rem;padding:3px 10px;border-radius:12px;letter-spacing:.5px}
+  .ch-go{color:var(--bl);background:#4d9fff11;border:1px solid #4d9fff33}
+  .ch-ff{color:var(--gn);background:#4dff9111;border:1px solid #4dff9133;display:none}
+  .ch-ff.on{display:inline-block}
+  .ch-nf{color:var(--yl);background:#ffd34d11;border:1px solid #ffd34d33;display:none}
+  .ch-nf.on{display:inline-block}
+
+  .card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:28px;margin-bottom:20px;animation:fu .5s ease .2s both;transition:border-color .3s}
+  .card:focus-within{border-color:var(--ac);box-shadow:0 0 30px var(--acg)}
+
+  .ig{margin-bottom:20px}
+  .ig label,.sl{display:block;font-size:.72rem;font-weight:500;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-family:'JetBrains Mono',monospace}
+  .ui{width:100%;padding:14px 16px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:.88rem;outline:none;transition:all .3s}
+  .ui::placeholder{color:#44445a}.ui:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acg)}
+
+  .mt{display:flex;background:var(--bg);border-radius:8px;padding:4px;gap:4px;border:1px solid var(--bd);margin-bottom:20px}
+  .mb{flex:1;padding:10px 16px;border:none;border-radius:6px;background:transparent;color:var(--dim);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .mb:hover{color:var(--tx)}.mb.on{background:var(--sf2);color:var(--tx);box-shadow:0 2px 8px #00000040}
+
+  .ps{display:flex;gap:8px;flex-wrap:wrap}
+  .p{padding:7px 16px;border-radius:20px;border:1px solid var(--bd);background:transparent;color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:.78rem;cursor:pointer;transition:all .25s;display:flex;align-items:center;gap:6px}
+  .p:hover{border-color:var(--ac);color:var(--tx)}.p.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 2px 12px var(--acg)}.p.off{opacity:.35;cursor:not-allowed;pointer-events:none}
+  .p .tg{font-size:.58rem;background:#ffffff18;padding:1px 5px;border-radius:4px;opacity:.7}
+  .p .dt{width:6px;height:6px;border-radius:50%}.dh{background:var(--gn)}.dm{background:var(--yl)}.dl{background:var(--bl)}
+
+  .sec{margin-bottom:20px}
+  .sh{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--dim);margin-bottom:20px;min-height:18px}
+  .sh .v{color:var(--yl)}
+
+  .db{width:100%;padding:16px;border:none;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .3s;letter-spacing:.5px}
+  .db:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 24px var(--acg)}.db:active:not(:disabled){transform:translateY(0)}.db:disabled{opacity:.5;cursor:not-allowed}
+  .db .sp{display:inline-block;width:18px;height:18px;border:2px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:8px}
+
+  .pv{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px 20px;margin-bottom:20px;display:none;gap:16px;align-items:center;animation:fu .35s ease}
+  .pv.vis{display:flex}
+  .pv img{width:120px;height:68px;border-radius:6px;object-fit:cover;background:var(--sf2);flex-shrink:0}
+  .pv-i{min-width:0;flex:1}
+  .pv-i h3{font-size:.88rem;font-weight:500;line-height:1.35;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pv-i .me{font-size:.78rem;color:var(--dim);font-family:'JetBrains Mono',monospace}
+
+  .js{animation:fu .5s ease .3s both}
+  .jt{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+  .jt h2{font-size:.72rem;font-weight:500;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;margin:0}
+  .ta{display:flex;gap:6px;flex-wrap:wrap}
+  .tb{padding:5px 12px;border-radius:6px;border:1px solid var(--bd);background:var(--sf2);color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:.68rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+  .tb:hover{border-color:var(--dim);color:var(--tx)}.tb.dg:hover{border-color:var(--rd);color:var(--rd)}.tb:disabled{opacity:.3;cursor:not-allowed}
+
+  .jl{max-height:500px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sf3) var(--bg)}
+  .jl::-webkit-scrollbar{width:6px}.jl::-webkit-scrollbar-track{background:var(--bg)}.jl::-webkit-scrollbar-thumb{background:var(--sf3);border-radius:3px}
+
+  .jc{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:8px;animation:fu .3s ease;transition:border-color .2s;display:flex;gap:12px;align-items:flex-start}
+  .jc.sel{border-color:var(--ac);background:#ff4d6a08}
+  .ck{flex-shrink:0;margin-top:2px;width:18px;height:18px;border-radius:4px;border:1.5px solid var(--bd);background:var(--bg);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+  .ck:checked{background:var(--ac);border-color:var(--ac)}.ck:checked::after{content:'✓';color:#fff;font-size:11px;font-weight:700}
+
+  .jb{flex:1;min-width:0}
+  .jh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px}
+  .jn{font-size:.84rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+  .bd{font-family:'JetBrains Mono',monospace;font-size:.66rem;padding:2px 8px;border-radius:10px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0}
+  .b-downloading{background:var(--bl);color:#0a0a0f}.b-converting{background:var(--or);color:#0a0a0f}
+  .b-done{background:var(--gn);color:#0a0a0f}.b-error{background:var(--ac);color:#fff}
+  .b-queued{background:var(--sf2);color:var(--dim);border:1px solid var(--bd)}
+
+  .pb{width:100%;height:4px;background:var(--bg);border-radius:2px;overflow:hidden;margin-bottom:6px}
+  .pf{height:100%;border-radius:2px;transition:width .3s ease}
+  .pf-d{background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 8px var(--acg)}
+  .pf-c{background:linear-gradient(90deg,var(--or),var(--yl));box-shadow:0 0 8px #ff9f4d33}
+
+  .jm{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--dim);font-family:'JetBrains Mono',monospace;gap:8px}
+  .jl-a{color:var(--gn);text-decoration:none;font-weight:500;transition:opacity .2s;white-space:nowrap}.jl-a:hover{opacity:.8}
+  .je{font-size:.75rem;color:var(--ac);word-break:break-word}
+  .jnote{font-size:.68rem;color:var(--bl);margin-top:4px;font-family:'JetBrains Mono',monospace}
+
+  .mo{position:fixed;inset:0;background:#000000aa;z-index:100;display:none;align-items:center;justify-content:center;animation:fi .2s ease}
+  .mo.show{display:flex}
+  .md{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:24px;max-width:400px;width:90%;animation:fu .3s ease}
+  .md h3{font-size:1rem;margin-bottom:12px}.md p{font-size:.88rem;color:var(--dim);margin-bottom:16px;line-height:1.5}
+  .mc{display:flex;align-items:center;gap:10px;margin-bottom:20px;cursor:pointer;font-size:.85rem;color:var(--tx)}
+  .mc input[type="checkbox"]{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--bd);background:var(--bg);cursor:pointer;-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+  .mc input:checked{background:var(--rd);border-color:var(--rd)}.mc input:checked::after{content:'✓';color:#fff;font-size:11px;font-weight:700}
+  .ma{display:flex;gap:10px;justify-content:flex-end}
+  .mn{padding:10px 20px;border-radius:8px;border:none;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .2s}
+  .mn-c{background:var(--sf2);color:var(--dim);border:1px solid var(--bd)}.mn-c:hover{color:var(--tx)}
+  .mn-d{background:var(--rd);color:#fff}.mn-d:hover{opacity:.9}
+
+  .ft{text-align:center;padding:30px 0;color:var(--dim);font-size:.72rem;font-family:'JetBrains Mono',monospace;animation:fu .5s ease .4s both}
+  .ft a{color:var(--ac);text-decoration:none}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--sf2);border:1px solid var(--bd);padding:12px 24px;border-radius:8px;font-size:.85rem;color:var(--tx);z-index:999;transition:transform .3s ease;pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0)}.toast.err{border-color:var(--ac)}
+
+  @media(max-width:480px){.ct{padding:16px 14px}.card{padding:20px}.logo{font-size:1.8rem}.pv.vis{flex-direction:column}.pv img{width:100%;height:160px}.mb{padding:8px 10px;font-size:.82rem}.ta{width:100%}.tb{flex:1;justify-content:center}}
+  @keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fd{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fi{from{opacity:0}to{opacity:1}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="ct">
+  <div class="hd">
+    <div class="logo">yt-grab</div>
+    <div class="tl">download videos & audio locally — <span>no ads, no bs</span></div>
+    <div class="badges">
+      <span class="ch ch-go">pure go · single binary</span>
+      <span class="ch ch-ff" id="cFF">ffmpeg · hd + mp3/wav</span>
+      <span class="ch ch-nf" id="cNF">no ffmpeg · 360p + native audio</span>
+    </div>
+  </div>
+
+  <div class="pv" id="pv">
+    <img id="pvT" src="" alt="">
+    <div class="pv-i"><h3 id="pvN"></h3><div class="me"><span id="pvA"></span> · <span id="pvD"></span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="ig">
+      <label>paste youtube url</label>
+      <input type="text" class="ui" id="url" placeholder="https://youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
+    </div>
+    <div class="mt">
+      <button class="mb on" data-m="video" onclick="setM('video')">🎬 Video</button>
+      <button class="mb" data-m="audio" onclick="setM('audio')">🎵 Audio</button>
+    </div>
+    <div class="sec"><div class="sl">format</div><div class="ps" id="fp"></div></div>
+    <div class="sec"><div class="sl">quality</div><div class="ps" id="qp"></div></div>
+    <div class="sh" id="sz"></div>
+    <button class="db" id="dlb" onclick="go()">Download</button>
+  </div>
+
+  <div class="js" id="jSec" style="display:none">
+    <div class="jt">
+      <h2>Downloads (<span id="jCnt">0</span>)</h2>
+      <div class="ta">
+        <button class="tb" id="bSA" onclick="togSelAll()">☐ Select all</button>
+        <button class="tb dg" id="bDS" onclick="showDel('sel')" disabled>✕ Delete</button>
+        <button class="tb dg" id="bCA" onclick="showDel('all')">⊘ Clear all</button>
+      </div>
+    </div>
+    <div class="jl" id="jList"></div>
+  </div>
+
+  <div class="ft">part of <a href="#">because-internet-sucks</a> · runs 100% locally</div>
+</div>
+
+<div class="mo" id="mOv">
+  <div class="md">
+    <h3 id="mTi">Delete?</h3>
+    <p id="mDs"></p>
+    <label class="mc"><input type="checkbox" id="mDF"> Also delete files from disk</label>
+    <div class="ma"><button class="mn mn-c" onclick="hideDel()">Cancel</button><button class="mn mn-d" onclick="doDel()">Delete</button></div>
+  </div>
+</div>
+<div class="toast" id="tst"></div>
+
+<script>
+let M='video',F='mp4',Q='high',J={},sel=new Set(),dbt=null,ff=false,stm=[],dm='all';
+const FM={video:[{id:'mp4',n:1},{id:'webm',n:1}],audio:[{id:'m4a',n:1},{id:'weba',n:1},{id:'mp3',n:0},{id:'wav',n:0}]};
+const QL=[{id:'high',l:'Best',d:'dh'},{id:'medium',l:'Medium',d:'dm'},{id:'low',l:'Smallest',d:'dl'}];
+
+rF();rQ();
+$('url').addEventListener('input',onU);
+$('url').addEventListener('paste',()=>setTimeout(onU,50));
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')go()});
+
+function $(id){return document.getElementById(id)}
+function setM(m){M=m;F=m==='video'?'mp4':'m4a';document.querySelectorAll('.mb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));rF();rQ();uSz()}
+
+function rF(){
+  $('fp').innerHTML=FM[M].map(f=>{
+    let dis=!f.n&&!ff,act=f.id===F;
+    return `<button class="p${act?' on':''}${dis?' off':''}" ${dis?'title="needs ffmpeg"':''} onclick="sF('${f.id}',${!f.n})">.${f.id}${!f.n?' <span class="tg">ffmpeg</span>':''}</button>`
+  }).join('')
+}
+function sF(f,nf){if(nf&&!ff)return;F=f;rF();uSz()}
+function rQ(){$('qp').innerHTML=QL.map(q=>`<button class="p${q.id===Q?' on':''}" onclick="sQ('${q.id}')"><span class="dt ${q.d}"></span> ${q.l}</button>`).join('')}
+function sQ(q){Q=q;rQ();uSz()}
+
+function uSz(){
+  const e=$('sz');if(!stm.length){e.textContent='';return}
+  const t=M==='video'?(Q!=='low'&&ff?'video-only':'video+audio'):'audio';
+  let m=stm.filter(s=>s.type===t);if(!m.length)m=stm.filter(s=>s.type.includes(M==='video'?'video':'audio'));
+  if(!m.length){e.textContent='';return}
+  m.sort((a,b)=>b.bitrate-a.bitrate);
+  let pk;if(Q==='high')pk=m[0];else if(Q==='low')pk=m[m.length-1];else pk=m[Math.floor(m.length/2)];
+  let tot=pk.size||0;
+  if(t==='video-only'&&tot>0){const ap=stm.filter(s=>s.type==='audio').sort((a,b)=>b.bitrate-a.bitrate)[0];if(ap&&ap.size>0)tot+=ap.size}
+  let s=tot>0?`estimated: <span class="v">${fS(tot)}</span>`:'';
+  if(pk.quality)s+=(s?' · ':'')+pk.quality;
+  e.innerHTML=s
+}
+
+function onU(){clearTimeout(dbt);const u=$('url').value.trim();if(!u){$('pv').classList.remove('vis');stm=[];uSz();return}dbt=setTimeout(()=>fI(u),800)}
+
+async function fI(u){
+  try{
+    const r=await fetch('/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})});
+    if(!r.ok)return;const d=await r.json();
+    ff=d.has_ffmpeg;$('cFF').classList.toggle('on',ff);$('cNF').classList.toggle('on',!ff);rF();
+    stm=d.streams||[];
+    if(d.title){$('pvN').textContent=d.title;$('pvA').textContent=d.author||'?';$('pvD').textContent=fD(d.duration);
+    const t=$('pvT');if(d.thumbnail){t.src=d.thumbnail;t.style.display=''}else t.style.display='none';$('pv').classList.add('vis')}
+    uSz()
+  }catch(e){}
+}
+
+async function go(){
+  const u=$('url').value.trim();if(!u){toast('Paste a URL first',1);return}
+  const b=$('dlb');b.disabled=true;b.innerHTML='<span class="sp"></span> Starting...';
+  try{
+    const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,mode:M,quality:Q,output_format:F})});
+    const j=await r.json();if(j.error){toast(j.error,1);return}
+    J[j.id]=j;rJ();poll(j.id);toast('Download started!');
+    $('url').value='';$('pv').classList.remove('vis');stm=[];uSz()
+  }catch(e){toast('Something went wrong',1)}
+  finally{b.disabled=false;b.innerHTML='Download'}
+}
+
+async function poll(id){
+  const p=async()=>{try{const r=await fetch(`/api/jobs?id=${id}`);const j=await r.json();J[id]=j;rJ();
+    if(['downloading','queued','converting'].includes(j.status))setTimeout(p,700);
+    else if(j.status==='done')toast('Download complete!')
+  }catch(e){setTimeout(p,2000)}};p()
+}
+
+function rJ(){
+  const s=$('jSec'),l=$('jList');
+  const a=Object.values(J).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  $('jCnt').textContent=a.length;
+  if(!a.length){s.style.display='none';l.innerHTML='';return}
+  s.style.display='';
+  const sc=sel.size;$('bDS').disabled=sc===0;$('bDS').textContent=sc>0?`✕ Delete (${sc})`:'✕ Delete';
+
+  l.innerHTML=a.map(j=>{
+    const pct=Math.min(j.progress||0,100).toFixed(1);
+    const act=['downloading','converting'].includes(j.status);
+    const is=sel.has(j.id);const ti=j.video_title||trn(j.url,50);
+
+    let ft='';
+    if(j.status==='done'&&j.filename){
+      ft=`<span>${fS(j.file_size)}</span><a class="jl-a" href="/files/${encodeURIComponent(j.filename)}" download>⬇ Save</a>`
+    }else if(j.status==='error'){
+      ft=`<span class="je">${esc(j.error||'?')}</span>`
+    }else{
+      ft=`<span>${j.progress_text||pct+'%'}</span>`
+    }
+
+    const bc=j.status==='converting'?'pf-c':'pf-d';
+    const note=j.note?`<div class="jnote">${esc(j.note)}</div>`:'';
+
+    return `<div class="jc${is?' sel':''}">
+      <input type="checkbox" class="ck" ${is?'checked':''} ${act?'disabled':''} onchange="tSel('${j.id}',this.checked)">
+      <div class="jb">
+        <div class="jh"><div class="jn">${esc(ti)}</div><span class="bd b-${j.status}">${j.status}</span></div>
+        ${act?`<div class="pb"><div class="pf ${bc}" style="width:${pct}%"></div></div>`:''}
+        <div class="jm">${ft}</div>
+        ${note}
+      </div></div>`
+  }).join('')
+}
+
+function tSel(id,c){if(c)sel.add(id);else sel.delete(id);rJ()}
+function togSelAll(){
+  const done=Object.values(J).filter(j=>!['downloading','converting','queued'].includes(j.status));
+  const allS=done.length>0&&done.every(j=>sel.has(j.id));
+  if(allS)sel.clear();else done.forEach(j=>sel.add(j.id));rJ()
+}
+function showDel(t){
+  dm=t;const c=t==='all'?Object.keys(J).length:sel.size;if(!c)return;
+  $('mTi').textContent=t==='all'?'Clear all downloads?':`Delete ${c} item${c>1?'s':''}?`;
+  $('mDs').textContent=t==='all'?`Remove all ${c} entries. Active downloads skipped.`:`Remove ${c} selected item${c>1?'s':''}.`;
+  $('mDF').checked=false;$('mOv').classList.add('show')
+}
+function hideDel(){$('mOv').classList.remove('show')}
+async function doDel(){
+  const df=$('mDF').checked;const ids=dm==='all'?[]:[ ...sel];const isAll=dm==='all';hideDel();
+  try{
+    const r=await fetch('/api/jobs/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids,all:isAll,delete_files:df})});
+    const res=await r.json();
+    if(isAll){const act={};Object.values(J).filter(j=>['downloading','converting'].includes(j.status)).forEach(j=>act[j.id]=j);Object.keys(J).forEach(k=>{if(!act[k])delete J[k]});Object.assign(J,act)}
+    else ids.forEach(id=>{if(J[id]&&!['downloading','converting'].includes(J[id].status))delete J[id]});
+    sel.clear();rJ();
+    toast(df?`Deleted ${res.deleted}, removed ${res.files_deleted} file${res.files_deleted!==1?'s':''}`:`Deleted ${res.deleted} item${res.deleted!==1?'s':''}`)
+  }catch(e){toast('Delete failed',1)}
+}
+
+function fD(s){if(!s)return'--:--';const m=Math.floor(s/60),sc=Math.floor(s%60),h=Math.floor(m/60);return h>0?`${h}:${String(m%60).padStart(2,'0')}:${String(sc).padStart(2,'0')}`:`${m}:${String(sc).padStart(2,'0')}`}
+function fS(b){if(!b||b<=0)return'?';if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(0)+' KB';if(b<1073741824)return(b/1048576).toFixed(1)+' MB';return(b/1073741824).toFixed(2)+' GB'}
+function toast(m,e){const t=$('tst');t.textContent=m;t.className='toast show'+(e?' err':'');setTimeout(()=>t.classList.remove('show'),3000)}
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function trn(s,n){return s.length>n?s.slice(0,n)+'...':s}
+</script>
+</body>
+</html>
