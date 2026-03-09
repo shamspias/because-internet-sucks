@@ -40,9 +40,9 @@ Useful for:
 
 ---
 
-### 2. yt-grab *(planned)*
+### 2. [yt-grab](yt-grab)
 
-Simple YouTube downloader without shady websites.
+Download YouTube videos and audio from a clean local web UI.
 
 Useful for:
 
